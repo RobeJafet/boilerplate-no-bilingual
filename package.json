@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "setup": "node scripts/setup.mjs",
+    "bootstrap": "node scripts/setup.mjs",
     "new:section": "node scripts/new-section.mjs",
     "create:singletons": "sanity exec ./scripts/createSingletons.mjs --with-user-token"
   },

@@ -22,11 +22,11 @@ This repo is meant to be a **GitHub Template**. Once published:
 
 ```bash
 pnpm install
-pnpm setup
+pnpm bootstrap
 pnpm dev
 ```
 
-`pnpm setup` will:
+`pnpm bootstrap` will:
 
 - Create a **new Sanity project + dataset**
 - Create an **editor API token**
@@ -37,7 +37,7 @@ pnpm dev
 Non-interactive example:
 
 ```bash
-pnpm setup --name "Cliente X" --org <sanity-org-id> --dataset production
+pnpm bootstrap --name "Cliente X" --org <sanity-org-id> --dataset production
 ```
 
 Flags: `--name`, `--org`, `--dataset`, `--site-url`, `--force`, `--skip-singletons`.
@@ -52,7 +52,7 @@ On GitHub: **Use this template** → **Create a new repository**.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # or use values from pnpm setup
+cp .env.example .env.local   # or use values from pnpm bootstrap
 pnpm dev
 ```
 
@@ -76,7 +76,7 @@ See [`.env.example`](./.env.example).
 ## Useful scripts
 
 ```bash
-pnpm setup                 # new Sanity project + .env.local + singletons
+pnpm bootstrap                 # new Sanity project + .env.local + singletons
 pnpm create:singletons     # seed home / header / footer
 pnpm new:section hero      # scaffold a section module
 pnpm dev
@@ -120,5 +120,5 @@ pnpm create:singletons
 ## Notes
 
 - Do not commit `.env.local`
-- Prefer `pnpm setup` over copying another project's Sanity ids
-- Studio title and `package.json` name are updated by `pnpm setup`
+- Prefer `pnpm bootstrap` over copying another project's Sanity ids
+- Studio title and `package.json` name are updated by `pnpm bootstrap`
