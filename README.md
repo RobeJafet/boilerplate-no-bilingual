@@ -42,21 +42,11 @@ pnpm setup --name "Cliente X" --org <sanity-org-id> --dataset production
 
 Flags: `--name`, `--org`, `--dataset`, `--site-url`, `--force`, `--skip-singletons`.
 
-### 2. Publish this repo as a template (one-time)
+### 2. This repo is already a GitHub Template
 
-Requires a working `gh` login (`gh auth login`). This repo currently has **no git remote**.
+Private template: [RobeJafet/boilerplate-no-bilingual](https://github.com/RobeJafet/boilerplate-no-bilingual)
 
-```bash
-# Commit your work first, then:
-
-# Create the remote and push (adjust org/name as needed)
-gh repo create ENLACE/boilerplate-no-bilingual --private --source=. --remote=origin --push
-
-# Mark it as a GitHub Template
-gh api repos/ENLACE/boilerplate-no-bilingual -X PATCH -f is_template=true
-```
-
-After that, anyone on the org can use **Use this template** on GitHub.
+On GitHub: **Use this template** → **Create a new repository**.
 
 ## Local development (existing env)
 
