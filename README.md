@@ -29,7 +29,7 @@ pnpm dev
 `pnpm bootstrap` will:
 
 - Create a **new Sanity project + dataset**
-- Create an **editor API token**
+- Create a **viewer API token** (read-only; enough for Live + draft preview)
 - Add **CORS** for your site URL (default `http://localhost:3000`)
 - Write `.env.local`
 - Seed **singleton** documents (`home`, `header`, `footer`)

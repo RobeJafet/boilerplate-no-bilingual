@@ -26,6 +26,7 @@ const ENV_PATH = path.join(ROOT, ".env.local");
 const PACKAGE_JSON_PATH = path.join(ROOT, "package.json");
 const SANITY_CONFIG_PATH = path.join(ROOT, "sanity.config.ts");
 
+/** Parsea flags CLI tipo --name=X o --force en un objeto { name: "X", force: "true" }. */
 function parseArgs(argv) {
   const flags = {};
   for (const arg of argv) {
@@ -36,6 +37,10 @@ function parseArgs(argv) {
   return flags;
 }
 
+/**
+ * Ejecuta un comando del sistema y captura stdout/stderr.
+ * Si allowFail es false y el exit code ≠ 0, lanza Error.
+ */
 function run(command, args, { allowFail = false, env } = {}) {
   const result = spawnSync(command, args, {
     cwd: ROOT,
@@ -65,10 +70,15 @@ function run(command, args, { allowFail = false, env } = {}) {
   };
 }
 
+/** Atajo para correr `pnpm exec sanity <args>` vía `run`. */
 function sanity(args, options) {
   return run("pnpm", ["exec", "sanity", ...args], options);
 }
 
+/**
+ * Extrae un objeto JSON del stdout/stderr del CLI.
+ * Útil porque Sanity a veces imprime spinners/texto junto al JSON.
+ */
 function extractJson(text) {
   const trimmed = text.trim();
   if (!trimmed) return null;
@@ -87,6 +97,7 @@ function extractJson(text) {
   }
 }
 
+/** Convierte un nombre de proyecto a slug válido para package.json (ej. "Cliente X" → "cliente-x"). */
 function slugify(value) {
   return value
     .toLowerCase()
@@ -97,6 +108,7 @@ function slugify(value) {
     .slice(0, 64);
 }
 
+/** Escribe `.env.local` con project id, dataset, token y secrets del proyecto nuevo. */
 function writeEnvLocal({
   projectId,
   dataset,
@@ -119,6 +131,7 @@ SANITY_REVALIDATE_SECRET="${revalidateSecret}"
   console.log(`\n  ✓ Wrote ${path.relative(ROOT, ENV_PATH)}`);
 }
 
+/** Renombra el campo `name` de package.json al slug del proyecto. */
 function updatePackageName(projectName) {
   const pkg = JSON.parse(fs.readFileSync(PACKAGE_JSON_PATH, "utf8"));
   pkg.name = slugify(projectName) || pkg.name;
@@ -126,6 +139,7 @@ function updatePackageName(projectName) {
   console.log(`  ✓ package.json name → ${pkg.name}`);
 }
 
+/** Actualiza el `title` del Studio en sanity.config.ts (ej. "Cliente X CMS"). */
 function updateStudioTitle(projectName) {
   if (!fs.existsSync(SANITY_CONFIG_PATH)) return;
 
@@ -141,6 +155,10 @@ function updateStudioTitle(projectName) {
   }
 }
 
+/**
+ * Completa lo que falte: pide por terminal name/org/dataset/siteUrl
+ * si no vinieron como flags (--name, --org, etc.).
+ */
 async function promptMissing(flags) {
   const rl = readline.createInterface({ input, output });
 
@@ -179,6 +197,10 @@ async function promptMissing(flags) {
   }
 }
 
+/**
+ * Verifica que el usuario esté logueado en Sanity CLI.
+ * Si `projects list` falla, abre el flujo de `sanity login`.
+ */
 function ensureSanityLogin() {
   const list = sanity(["projects", "list"], { allowFail: true });
   if (list.status === 0) return;
@@ -193,6 +215,10 @@ function ensureSanityLogin() {
   }
 }
 
+/**
+ * Crea un proyecto Sanity nuevo + dataset vía CLI.
+ * Devuelve { projectId, dataset } parseando el JSON de salida.
+ */
 function createProject({ name, org, dataset }) {
   const args = [
     "projects",
@@ -228,14 +254,19 @@ function createProject({ name, org, dataset }) {
   return { projectId, dataset };
 }
 
+/**
+ * Crea un API token con rol viewer (solo lectura).
+ * Suficiente para SanityLive, draft mode y leer drafts — no necesita write.
+ * Devuelve el secret `sk...` (solo se muestra una vez).
+ */
 function createToken(projectId) {
-  console.log("\n→ Creating API token (editor)…");
+  console.log("\n→ Creating API token (viewer)…");
   const result = sanity([
     "tokens",
     "add",
     "Local Dev",
     "--role",
-    "editor",
+    "viewer",
     "--project-id",
     projectId,
     "--json",
@@ -262,6 +293,10 @@ function createToken(projectId) {
   return token;
 }
 
+/**
+ * Registra el origin del sitio (ej. http://localhost:3000) en CORS del proyecto,
+ * necesario para que el Studio embebido pueda autenticarse.
+ */
 function addCors(projectId, siteUrl) {
   const origin = siteUrl.replace(/\/$/, "");
   console.log(`\n→ Adding CORS origin ${origin}…`);
@@ -276,6 +311,10 @@ function addCors(projectId, siteUrl) {
   console.log("  ✓ CORS configured (or already present)");
 }
 
+/**
+ * Siembra los documentos singleton (home, header, footer) definidos en config/singletons.
+ * Usa el token de usuario de Sanity CLI (--with-user-token).
+ */
 function seedSingletons() {
   console.log("\n→ Seeding singleton documents…");
   const result = spawnSync(
@@ -294,6 +333,10 @@ function seedSingletons() {
   console.log("  ✓ Singletons created");
 }
 
+/**
+ * Orquesta todo el bootstrap en orden:
+ * prompts → login → proyecto → token → CORS → .env.local → rename → singletons.
+ */
 async function main() {
   const flags = parseArgs(process.argv.slice(2));
 
