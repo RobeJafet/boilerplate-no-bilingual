@@ -118,14 +118,18 @@ function registerInRegistry({ name }) {
 
   const importRegex = /^import .+;$/gm;
   const matches = [...original.matchAll(importRegex)];
+  let content = original;
   if (matches.length === 0) {
-    throw new Error("No pude encontrar imports existentes en registry.ts");
+    content = `${importLine}\n${original}`;
+  } else {
+    const lastImport = matches[matches.length - 1];
+    const insertPos = lastImport.index + lastImport[0].length;
+    content =
+      original.slice(0, insertPos) + `\n${importLine}` + original.slice(insertPos);
   }
-  const lastImport = matches[matches.length - 1];
-  const insertPos = lastImport.index + lastImport[0].length;
-  let content = original.slice(0, insertPos) + `\n${importLine}` + original.slice(insertPos);
 
-  const arrayRegex = /(export const SECTIONS = \[[\s\S]*?)(\n\] as const;)/;
+  const arrayRegex =
+    /(export const SECTIONS = \[[\s\S]*?)(\n\] as const(?: satisfies readonly SectionModule\[\])?;)/;
   if (!arrayRegex.test(content)) {
     throw new Error("No pude encontrar el array SECTIONS en registry.ts");
   }

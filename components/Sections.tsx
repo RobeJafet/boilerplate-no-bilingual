@@ -9,7 +9,7 @@ const componentMap = Object.fromEntries(
 
 export default function Sections({ sections }: { sections?: Section[] }) {
   if (!sections?.length) {
-    return <p>No section included in this page</p>;
+    return null;
   }
   return (
     <>

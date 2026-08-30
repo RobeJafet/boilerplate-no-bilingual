@@ -1,3 +1,4 @@
+import { sectionSchemas } from "@/sections/registry";
 import home from "../documents/home";
 import page from "../documents/page";
 import metadata from "../objects/metadata";
@@ -22,5 +23,6 @@ const documents = [
 export const schema = [
   ...objects,
   ...documents,
+  ...sectionSchemas,
 ]
 

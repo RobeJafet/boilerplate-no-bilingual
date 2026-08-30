@@ -1,16 +1,16 @@
 import { groq } from "next-sanity";
 
 export const IMG = groq`
+    _key,
     alt,
-    caption,
-    asset->{
+    "asset": image.asset->{
         _id,
         metadata {
-        dimensions,
-        blurHash
-      }
-    },
-    hotspot{
+          dimensions,
+          blurHash
+        }
+      },
+    "hotspot": image.hotspot{
         x, y
     }
 `;
