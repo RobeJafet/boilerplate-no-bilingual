@@ -312,7 +312,7 @@ function addCors(projectId, siteUrl) {
 }
 
 /**
- * Siembra los documentos singleton (home, header, footer) definidos en config/singletons.
+ * Siembra los documentos singleton (home, settings) definidos en config/singletons.
  * Usa el token de usuario de Sanity CLI (--with-user-token).
  */
 function seedSingletons() {

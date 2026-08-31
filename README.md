@@ -32,7 +32,7 @@ pnpm dev
 - Create a **viewer API token** (read-only; enough for Live + draft preview)
 - Add **CORS** for your site URL (default `http://localhost:3000`)
 - Write `.env.local`
-- Seed **singleton** documents (`home`, `header`, `footer`)
+- Seed **singleton** documents (`home`, `settings`)
 
 Non-interactive example:
 
@@ -77,7 +77,7 @@ See [`.env.example`](./.env.example).
 
 ```bash
 pnpm bootstrap                 # new Sanity project + .env.local + singletons
-pnpm create:singletons     # seed home / header / footer
+pnpm create:singletons     # seed home / settings
 pnpm new:section hero      # scaffold a section module
 pnpm dev
 pnpm build

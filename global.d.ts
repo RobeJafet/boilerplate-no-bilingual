@@ -57,6 +57,16 @@ type Home =  {
   sections?: Section[];
 };
 
+type Settings = {
+  readonly _type: "settings";
+  header?: {
+    links?: Link[];
+  };
+  footer?: {
+    email?: string;
+  };
+};
+
 type SectionModule<TProps = unknown> = {
   name: string;                         
   schema: SchemaTypeDefinition;          
