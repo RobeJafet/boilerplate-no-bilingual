@@ -25,14 +25,30 @@ body {
   font-display: swap;
 }
 
-#page-loader {
-  transition: opacity 0.4s cubic-bezier(.4,0,.2,1);
-  will-change: opacity;
-  opacity: 0;
+/* Page transitions: see components/PageTransition.tsx */
+::view-transition-old(.page-exit) {
+  animation: 200ms cubic-bezier(.4,0,.2,1) both page-fade reverse;
+}
+
+::view-transition-new(.page-enter) {
+  animation: 300ms cubic-bezier(.4,0,.2,1) 200ms both page-fade;
+}
+
+@keyframes page-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Keep the page clickable while a transition is running */
+::view-transition {
   pointer-events: none;
 }
 
-#page-loader.visible {
-  opacity: 1;
-  pointer-events: all;
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

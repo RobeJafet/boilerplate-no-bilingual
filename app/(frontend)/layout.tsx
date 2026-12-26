@@ -4,7 +4,6 @@ import { draftMode } from "next/headers";
 import { Toaster } from "sonner";
 import DisableDraftMode from "@/components/DisableDraftMode";
 import { DraftModeProvider } from "@/components/DraftModeProvider";
-import {PageTransitionHandler} from "@/components/PageTransitionHandler";
 
 export default async function FrontendLayout({
     children,
@@ -16,7 +15,6 @@ export default async function FrontendLayout({
         <DraftModeProvider isDraftMode={isDraftMode}>
             {children}
             <Toaster />
-            <PageTransitionHandler />
             {isDraftMode && (
                 <>
                     <DisableDraftMode />

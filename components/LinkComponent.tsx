@@ -1,10 +1,13 @@
 'use client'
 
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import type { Route } from "next";
+import { usePathname } from "next/navigation";
 
+function getPagePath(page: Link["page"]): string {
+    if (page?._type === "page") return `/${page.slug}`;
+    if (page?._type === "home") return "/";
+    return "";
+}
 
 export default function LinkComponent({
     href,
@@ -17,47 +20,18 @@ export default function LinkComponent({
 }: Link) {
 
     const pathname = usePathname();
-    const router = useRouter();
-    const [linkPath, setLinkPath] = useState<string>("");
-    const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    const linkPath = getPagePath(page);
 
-    async function pageTransition(hrefString: string) {
-        const overlay = document.getElementById("page-loader");
-        const body = document.body;
-        const header = document.querySelector("header");
-
-        overlay?.classList.add("visible");
-        header?.classList.add("no-touch");
-        body.classList.add("loading");
-
-        await sleep(300); // Pause for 300ms
-        router.push(hrefString as Route);
-    }
-
-    useEffect(() => {
-        if (linkType === "page" && page) {
-            if (page._type === "page") {
-                setLinkPath(`/${page.slug}`);
-            } else if (page._type === "home") {
-                setLinkPath(`/`);
-            }
-        }
-    }, [pathname, linkType, page]);
-
-
-    const handleClick = async (
-        e: React.MouseEvent<HTMLAnchorElement, MouseEvent>, 
-        href: string | URL | undefined
+    // next/link runs the navigation inside a React Transition, which is what
+    // triggers <PageTransition />. These handlers only cover same-page clicks.
+    const handleClick = (
+        e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
     ) => {
-
-        if (!href) return; 
-        const hrefString = href.toString();
-
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
+        if (!linkPath || e.metaKey || e.ctrlKey || e.shiftKey) {
             return;
         }
 
-        if (pathname === hrefString) {
+        if (!inNewTab && pathname === linkPath) {
             e.preventDefault();
             window.scrollTo({
                 top: 0,
@@ -66,41 +40,24 @@ export default function LinkComponent({
             return;
         }
 
-         if (onClickAction) {
-            onClickAction(e);
-        }
-
-        e.preventDefault();
-
-        // PAGE TRANSITION FUNCTION
-        pageTransition(hrefString);
-       
+        onClickAction?.(e);
     };
 
-    const handleAnchorClick = async (
+    const handleAnchorClick = (
         e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
         anchor: string
     ) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
             return;
         }
 
-        e.preventDefault();
+        onClickAction?.(e);
 
-        if (onClickAction) {
-            onClickAction(e);
-        }
-
-        const id = anchor.split("#")[1];
-
-        if (pathname === "/") {
+        if (!inNewTab && pathname === "/") {
+            e.preventDefault();
+            const id = anchor.split("#")[1];
             document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-            return;
         }
-
-        // Navigate home with the hash so the page transition runs and
-        // the target section is scrolled into view after landing.
-        pageTransition(anchor);
     };
 
     if (linkType === "href" && !href?.includes("#")) {
@@ -134,7 +91,7 @@ export default function LinkComponent({
                     pathname: linkPath
                 }}
                 className={`${className}`}
-                onClick={(e) => handleClick(e, linkPath)}
+                onClick={handleClick}
                 target={inNewTab ? "_blank" : "_self"}
                 rel={inNewTab ? "noopener noreferrer" : undefined}
             >

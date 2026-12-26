@@ -4,7 +4,7 @@ Template monorepo-style for client sites: Next.js App Router, embedded Sanity St
 
 ## Stack
 
-- Next.js 16 (App Router)
+- Next.js 16.5 (App Router) + React 19.3
 - Sanity Studio v5 (`/studio`)
 - `next-sanity` (Live Content API + Visual Editing)
 - Tailwind CSS 4
@@ -108,6 +108,26 @@ pnpm new:section hero --usableIn=home,page --title="Hero"
 This creates `sections/hero/` and registers it in `sections/registry.ts`.
 
 You still need to wire the section into Sanity document schemas (`home` / `page` sections fields) and frontend queries when you close the page-builder loop.
+
+## Page transitions
+
+Navigations fade using React's `<ViewTransition>`. Wrap the content of every new `page.tsx` (not the layout) in `PageTransition`:
+
+```tsx
+import PageTransition from "@/components/PageTransition";
+
+export default function Page() {
+  return (
+    <PageTransition>
+      <main>...</main>
+    </PageTransition>
+  );
+}
+```
+
+Timing and keyframes live in `app/globals.css`. Any `next/link`, `LinkComponent` or `router.push()` triggers it; the browser's back/forward buttons do not animate.
+
+The `vercel-react-view-transitions` agent skill is installed in `.agents/skills` for adding more patterns (shared elements, directional slides).
 
 ## Singletons
 
