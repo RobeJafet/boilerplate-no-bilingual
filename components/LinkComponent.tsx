@@ -1,105 +1,55 @@
-'use client'
+"use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
-function getPagePath(page: Link["page"]): string {
-    if (page?._type === "page") return `/${page.slug}`;
-    if (page?._type === "home") return "/";
-    return "";
-}
-
+/** Renders a Sanity `link` object: resolves its URL and picks <Link> or <a>. */
 export default function LinkComponent({
-    href,
+    href = "",
     page,
     linkType,
     children,
     inNewTab = false,
-    className = "",
+    className,
     onClickAction
 }: Link) {
+    if (linkType !== "page" && linkType !== "href") return null;
 
-    const pathname = usePathname();
-    const linkPath = getPagePath(page);
+    let url = href;
+    if (linkType === "page") {
+        url = page?._type === "page" ? `/${page.slug}` : "/";
+    } else if (href.startsWith("#")) {
+        url = `/${href}`;
+    }
 
-    // next/link runs the navigation inside a React Transition, which is what
-    // triggers <PageTransition />. These handlers only cover same-page clicks.
-    const handleClick = (
-        e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
-    ) => {
-        if (!linkPath || e.metaKey || e.ctrlKey || e.shiftKey) {
-            return;
-        }
+    const newTabProps = inNewTab && { target: "_blank", rel: "noopener noreferrer" };
 
-        if (!inNewTab && pathname === linkPath) {
-            e.preventDefault();
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-            return;
-        }
-
-        onClickAction?.(e);
-    };
-
-    const handleAnchorClick = (
-        e: React.MouseEvent<HTMLAnchorElement, MouseEvent>,
-        anchor: string
-    ) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) {
-            return;
-        }
-
-        onClickAction?.(e);
-
-        if (!inNewTab && pathname === "/") {
-            e.preventDefault();
-            const id = anchor.split("#")[1];
-            document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-        }
-    };
-
-    if (linkType === "href" && !href?.includes("#")) {
+    if (!url.startsWith("/")) {
         return (
-            <a
-                href={href}
-                target={inNewTab ? "_blank" : "_self"}
-                rel={inNewTab ? "noopener noreferrer" : undefined}
-                className={`${className}`}
-            >
+            <a href={url} className={className} onClick={onClickAction} {...newTabProps}>
                 {children}
             </a>
-        ); 
-    } else if (linkType === "href" && href?.includes("#")) {
-        const anchor = `/#${href.split("#")[1]}`;
-        return (
-            <Link
-                href={anchor}
-                className={`${className}`}
-                onClick={(e) => handleAnchorClick(e, anchor)}
-                target={inNewTab ? "_blank" : "_self"}
-                rel={inNewTab ? "noopener noreferrer" : undefined}
-            >
-                {children}
-            </Link>
-        );
-    } else if (linkType === "page") {
-        return (
-            <Link
-                href={{
-                    pathname: linkPath
-                }}
-                className={`${className}`}
-                onClick={handleClick}
-                target={inNewTab ? "_blank" : "_self"}
-                rel={inNewTab ? "noopener noreferrer" : undefined}
-            >
-                {children}
-            </Link>
         );
     }
 
-    return null;
+    return (
+        <Link
+            href={url}
+            className={className}
+            onClick={onClickAction}
+            // next/link does not scroll again when the URL already has the same
+            // hash, so anchors within the current page are scrolled by hand.
+            // (onNavigate is skipped for new tabs and modified clicks.)
+            onNavigate={(e) => {
+                const [path, id] = url.split("#");
+                const target = id && document.getElementById(id);
+                if (target && window.location.pathname === path) {
+                    e.preventDefault();
+                    target.scrollIntoView();
+                }
+            }}
+            {...newTabProps}
+        >
+            {children}
+        </Link>
+    );
 }
-

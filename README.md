@@ -111,23 +111,11 @@ You still need to wire the section into Sanity document schemas (`home` / `page`
 
 ## Page transitions
 
-Navigations fade using React's `<ViewTransition>`. Wrap the content of every new `page.tsx` (not the layout) in `PageTransition`:
+Navigations fade using React's `<ViewTransition>`, set up once in `app/(frontend)/template.tsx`. New pages get it automatically, and any `next/link` or `router.push()` triggers it. The browser's back/forward buttons do not animate.
 
-```tsx
-import PageTransition from "@/components/PageTransition";
-
-export default function Page() {
-  return (
-    <PageTransition>
-      <main>...</main>
-    </PageTransition>
-  );
-}
-```
-
-Timing and keyframes live in `app/globals.css`. Any `next/link`, `LinkComponent` or `router.push()` triggers it; the browser's back/forward buttons do not animate.
-
-The `vercel-react-view-transitions` agent skill is installed in `.agents/skills` for adding more patterns (shared elements, directional slides).
+- Timing and keyframes live in `app/globals.css`.
+- A template only remounts when its own segment level changes. For nested routes such as `/blog/a` → `/blog/b`, add another `template.tsx` in `blog/`.
+- The `vercel-react-view-transitions` agent skill is installed in `.agents/skills` for adding more patterns (shared elements, directional slides).
 
 ## Singletons
 

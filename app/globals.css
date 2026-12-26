@@ -18,6 +18,12 @@
   --breakpoint-2xl: 1600px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -25,7 +31,7 @@ body {
   font-display: swap;
 }
 
-/* Page transitions: see components/PageTransition.tsx */
+/* Page transitions: see app/(frontend)/template.tsx */
 ::view-transition-old(.page-exit) {
   animation: 200ms cubic-bezier(.4,0,.2,1) both page-fade reverse;
 }
@@ -39,7 +45,8 @@ body {
   to { opacity: 1; }
 }
 
-/* Keep the page clickable while a transition is running */
+/* Keep layout elements (e.g. a header) clickable during the fade; the fading
+   page itself does not receive clicks until it ends */
 ::view-transition {
   pointer-events: none;
 }
